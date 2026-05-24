@@ -36,3 +36,6 @@ def create_student():
 
     if not data.get("joined_date"):
         return error("Joined date is required.")
+    
+    if Student.query.filter_by(email=data.get("email")).first():
+        return error("Email already exists")
