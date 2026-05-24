@@ -3,7 +3,7 @@ from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.exc import OperationalError, IntegrityError
 from datetime import datetime
 
-pp = Flask(__name__)
+app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = "mysql+pymysql://root:root123@localhost/flask_crud_db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
@@ -19,6 +19,7 @@ class Student(db.Model):
     joined_date = db.Column(db.Date, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
+
 class Course(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     course_title = db.Column(db.String(100), unique=True, nullable=False)
@@ -27,8 +28,6 @@ class Course(db.Model):
     description = db.Column(db.Text)
     is_available = db.Column(db.Boolean, default=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
-
-
 
 def error(msg, code=400):
     return jsonify({"error": msg}), code
@@ -46,9 +45,11 @@ def create_student():
 
     if not data.get("joined_date"):
         return error("Joined date is required.")
-    
+
+
     if Student.query.filter_by(email=data.get("email")).first():
         return error("Email already exists")
+
     try:
         student = Student(
             full_name=data["full_name"],
@@ -69,7 +70,8 @@ def create_student():
 
     except Exception:
         return error("Invalid input data")
-    
+
+
 @app.route("/api/students", methods=["GET"])
 def get_students():
     students = Student.query.all()
@@ -79,6 +81,7 @@ def get_students():
         "email": s.email,
         "age": s.age
     } for s in students])
+
 
 @app.route("/api/students/<int:id>", methods=["GET"])
 def get_student(id):
@@ -92,6 +95,7 @@ def get_student(id):
         "email": s.email,
         "age": s.age
     })
+
 
 @app.route("/api/students/<int:id>", methods=["PUT"])
 def update_student(id):
@@ -109,6 +113,7 @@ def update_student(id):
 
     db.session.commit()
     return jsonify({"message": "Updated"})
+
 
 @app.route("/api/students/<int:id>", methods=["DELETE"])
 def delete_student(id):
@@ -171,6 +176,7 @@ def create_course():
     except:
         return error("Invalid data")
 
+
 @app.route("/api/courses", methods=["GET"])
 def get_courses():
     courses = Course.query.all()
@@ -179,6 +185,7 @@ def get_courses():
         "title": c.course_title,
         "fee": c.course_fee
     } for c in courses])
+
 
 @app.route("/api/courses/<int:id>", methods=["GET"])
 def get_course(id):
@@ -191,6 +198,7 @@ def get_course(id):
         "title": c.course_title,
         "fee": c.course_fee
     })
+
 
 @app.route("/api/courses/<int:id>", methods=["PUT"])
 def update_course(id):
@@ -217,3 +225,8 @@ def delete_course(id):
     db.session.delete(c)
     db.session.commit()
     return jsonify({"message": "Deleted"})
+if __name__ == "__main__":
+    with app.app_context():
+        db.create_all()
+
+    app.run(debug=True)
