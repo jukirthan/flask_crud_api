@@ -170,3 +170,12 @@ def create_course():
 
     except:
         return error("Invalid data")
+
+@app.route("/api/courses", methods=["GET"])
+def get_courses():
+    courses = Course.query.all()
+    return jsonify([{
+        "id": c.id,
+        "title": c.course_title,
+        "fee": c.course_fee
+    } for c in courses])
