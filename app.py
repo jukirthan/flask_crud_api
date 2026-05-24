@@ -207,3 +207,13 @@ def update_course(id):
 
     db.session.commit()
     return jsonify({"message": "Updated"})
+
+@app.route("/api/courses/<int:id>", methods=["DELETE"])
+def delete_course(id):
+    c = Course.query.get(id)
+    if not c:
+        return error("Not found", 404)
+
+    db.session.delete(c)
+    db.session.commit()
+    return jsonify({"message": "Deleted"})
