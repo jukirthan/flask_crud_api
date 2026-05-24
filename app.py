@@ -191,3 +191,19 @@ def get_course(id):
         "title": c.course_title,
         "fee": c.course_fee
     })
+
+@app.route("/api/courses/<int:id>", methods=["PUT"])
+def update_course(id):
+    c = Course.query.get(id)
+    if not c:
+        return error("Not found", 404)
+
+    data = request.get_json()
+    if not data:
+        return error("No data")
+
+    c.course_title = data.get("course_title", c.course_title)
+    c.course_fee = data.get("course_fee", c.course_fee)
+
+    db.session.commit()
+    return jsonify({"message": "Updated"})
