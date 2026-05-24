@@ -119,3 +119,54 @@ def delete_student(id):
     db.session.delete(s)
     db.session.commit()
     return jsonify({"message": "Deleted"})
+
+@app.route("/api/courses", methods=["POST"])
+def create_course():
+    data = request.get_json()
+    if not data:
+        return error("No data")
+    if not data.get("course_title"):
+         return error("Course title is required.")
+
+    if not data.get("course_fee"):
+         return error("Course fee is required.")
+
+    if not data.get("duration_months"):
+        return error("Duration months is required.")
+
+
+    if Course.query.filter_by(course_title=data.get("course_title")).first():
+        return error("Course already exists")
+    try:
+        fee = float(data["course_fee"])
+
+        if fee <= 0:
+            return error("Course fee must be a positive number.")
+
+    except:
+        return error("Course fee must be a positive number.")
+    
+    try:
+        duration = int(data["duration_months"])
+
+        if duration <= 0:
+            return error("Duration months must be a positive integer.")
+
+    except:
+        return error("Duration months must be a positive integer.")
+
+    try:
+        c = Course(
+            course_title=data["course_title"],
+            course_fee=float(data["course_fee"]),
+            duration_months=int(data["duration_months"]),
+            description=data.get("description")
+        )
+
+        db.session.add(c)
+        db.session.commit()
+
+        return jsonify({"message": "Course created", "id": c.id}), 201
+
+    except:
+        return error("Invalid data")
