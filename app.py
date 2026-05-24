@@ -179,3 +179,15 @@ def get_courses():
         "title": c.course_title,
         "fee": c.course_fee
     } for c in courses])
+
+@app.route("/api/courses/<int:id>", methods=["GET"])
+def get_course(id):
+    c = Course.query.get(id)
+    if not c:
+        return error("Not found", 404)
+
+    return jsonify({
+        "id": c.id,
+        "title": c.course_title,
+        "fee": c.course_fee
+    })
